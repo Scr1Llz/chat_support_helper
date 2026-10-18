@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#f3efff">
+<title>Чат-помощник — версия 2</title>
+<style>
+:root{--ink:#302b45;--muted:#7c7690;--purple:#8266d5;--purple2:#a18be8;--pink:#f4a8c7;--mint:#dff7ed;--line:#e9e2f5;--bg:#f7f4ff;--yellow:#fff5d9}
+*{box-sizing:border-box}body{margin:0;padding:17px 12px 34px;background:radial-gradient(circle at 0 0,#ffe5ef 0,transparent 30%),radial-gradient(circle at 100% 70%,#def8f0 0,transparent 30%),linear-gradient(140deg,#f4efff,#fff9f4);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}.app{max-width:980px;margin:auto}
+header{display:flex;align-items:center;gap:12px;margin:3px 0 16px}.logo{height:58px;width:58px;border-radius:20px;background:#fff;display:grid;place-items:center;font-size:30px;box-shadow:0 8px 22px #685c8e17}h1{font-size:clamp(24px,5vw,34px);margin:0;letter-spacing:-.7px}header p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 13px}.tab{white-space:nowrap;border:1px solid #fff;background:#ffffffb8;border-radius:14px;padding:11px 13px;color:var(--muted);font-weight:750}.tab.active{background:var(--purple);color:white;box-shadow:0 6px 14px #8266d52c}
+.panel{background:#ffffffdf;border:1px solid #fff;border-radius:22px;padding:16px;margin-bottom:13px;box-shadow:0 12px 32px #685c8e0d}.panel h2{font-size:19px;margin:0 0 7px}.sub{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 15px}
+label{display:block;font-size:13px;font-weight:750;margin:12px 0 7px}select,input,textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:13px;padding:12px;color:var(--ink);font:inherit;outline:none}textarea{min-height:95px;resize:vertical;line-height:1.45}select:focus,input:focus,textarea:focus{border-color:var(--purple2);box-shadow:0 0 0 3px #a18be81c}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.btn{border:0;border-radius:14px;padding:12px 14px;font-weight:800;font-size:14px;cursor:pointer;touch-action:manipulation}.primary{background:linear-gradient(135deg,var(--purple2),var(--purple));color:white;box-shadow:0 7px 16px #8266d52b}.secondary{background:#f2edff;color:#6952b3}.ghost{background:white;color:var(--ink);border:1px solid var(--line)}.danger{background:#fff0f4;color:#a74f72}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.btnrow .primary{flex:1}
+.result{white-space:pre-wrap;background:#f8f5ff;border:1px solid #ece4ff;border-radius:16px;padding:14px;line-height:1.55;min-height:68px}.notice{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}.template-list{display:grid;gap:9px}.template{background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px}.template strong{display:block;margin-bottom:6px}.template p{margin:0;color:#625b76;line-height:1.45;font-size:14px;white-space:pre-wrap}
+.chatbubble{padding:13px 15px;border-radius:16px;line-height:1.5;margin:9px 0;max-width:95%}.customer{background:#f0eaff;border-bottom-left-radius:5px}.agent{background:#e2f7ed;border-bottom-right-radius:5px;margin-left:auto}
+.hidden{display:none!important}.tiny{font-size:12px;color:var(--muted)}.divider{height:1px;background:var(--line);margin:15px 0}.pill{display:inline-block;border-radius:100px;padding:5px 9px;background:#f2edff;color:#6b55b0;font-size:12px;font-weight:800}.scorecards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.scorecards div{text-align:center;background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px 4px}.scorecards b{display:block;font-size:20px}.scorecards small{color:var(--muted);font-size:11px}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.chip{border:1px solid var(--line);background:#fff;border-radius:100px;padding:8px 11px;font-size:13px;color:#62558e;font-weight:700}.chip.active{background:#ede6ff;border-color:#c9b8ff}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kpi div{background:#fff;border:1px solid var(--line);border-radius:15px;padding:12px;text-align:center}.kpi b{font-size:23px;display:block}.kpi small{color:var(--muted);font-size:11px}
+.checkrow{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:1px solid #f0eaf8;font-size:14px;line-height:1.4}.checkrow input{width:18px;height:18px;margin:0;flex-shrink:0;accent-color:var(--purple)}
+.timer{font-size:36px;font-weight:850;letter-spacing:1px;text-align:center;padding:8px}.callout{background:var(--yellow);border:1px solid #f6e6b4;padding:12px;border-radius:14px;font-size:13px;line-height:1.5}
+@media(min-width:700px){.panel{padding:20px}.tabs{flex-wrap:wrap}.grid{gap:13px}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:13px}}
+</style>
+</head>
+<body><main class="app">
+<header><div class="logo">💬</div><div><h1>Чат-помощник <span class="pill">2.0</span></h1><p>Ответы, тренировка, шпаргалки и спокойная смена</p></div></header>
+<nav class="tabs">
+<button class="tab active" data-tab="writer">Ответ клиенту</button>
+<button class="tab" data-tab="templates">Шаблоны</button>
+<button class="tab" data-tab="coach">Улучшить текст</button>
+<button class="tab" data-tab="trainer">Тренажёр</button>
+<button class="tab" data-tab="check">Перед отправкой</button>
+<button class="tab" data-tab="shift">Помощник смены</button>
+</nav>
+
+<section id="writer" class="page">
+<div class="panel">
+<h2>Составить ответ</h2><p class="sub">Выбери ситуацию и тон. Можно добавить подтверждённое правило компании — генератор включит его в текст.</p>
+<div class="grid">
+<div><label for="situation">Ситуация</label><select id="situation">
+<option value="angry">Клиент раздражён или грубит</option><option value="delay">Задержка решения / ответа</option><option value="rules">Нужно объяснить правила</option><option value="refund">Вопрос о возврате</option><option value="noinfo">Нет точной информации</option><option value="clarify">Нужно уточнить детали</option><option value="sorry">Нужно извиниться за неудобство</option><option value="resolved">Вопрос решён</option><option value="repeat">Клиент повторяет один и тот же вопрос</option><option value="boundary">Клиент оскорбляет</option><option value="handoff">Нужно передать обращение коллеге</option>
+</select></div>
+<div><label for="tone">Тон ответа</label><select id="tone"><option value="warm">Доброжелательный</option><option value="neutral">Краткий и нейтральный</option><option value="formal">Более официальный</option></select></div></div>
+<label for="details">Детали ситуации (необязательно)</label><textarea id="details" placeholder="Например: проверка занимает до 3 рабочих дней, клиент ждёт уже 2 дня…"></textarea>
+<label for="companyRule">Подтверждённое правило или факт</label><input id="companyRule" placeholder="Например: срок рассмотрения — до 3 рабочих дней">
+<div class="btnrow"><button class="btn primary" id="generate">Составить ответ</button><button class="btn ghost" id="clearWriter">Очистить</button></div>
+<div class="divider"></div><label>Готовый вариант</label><div class="result" id="answer">Здесь появится ответ. Перед отправкой проверь факты и правила компании.</div>
+<div class="btnrow"><button class="btn secondary" id="copyAnswer">Скопировать</button><button class="btn ghost" id="saveAnswer">В шаблоны</button><button class="btn ghost" id="improveThis">Улучшить текст</button></div>
+<p class="notice">Приложение не знает внутренних правил работодателя. Не обещай возврат, компенсацию или сроки без подтверждения.</p>
+</div>
+</section>
+
+<section id="templates" class="page hidden"><div class="panel"><h2>Мои шаблоны</h2><p class="sub">Твои быстрые ответы сохраняются в этом браузере на этом устройстве.</p>
+<label for="templateTitle">Название</label><input id="templateTitle" placeholder="Например: объяснение срока проверки">
+<label for="templateText">Текст ответа</label><textarea id="templateText" placeholder="Напиши свой ответ…"></textarea><div class="btnrow"><button class="btn primary" id="addTemplate">Добавить шаблон</button><button class="btn ghost" id="exportTemplates">Экспортировать шаблоны</button><button class="btn ghost" id="importTemplatesBtn">Импортировать</button><input id="importFile" type="file" accept="application/json" class="hidden"></div>
+<div class="divider"></div><div class="template-list" id="templateList"></div></div></section>
+
+<section id="coach" class="page hidden"><div class="panel"><h2>Улучшить мой текст</h2><p class="sub">Вставь свой черновик и выбери, что хочется улучшить. Приложение предложит более ясную и спокойную версию без подключения к интернету.</p>
+<label for="draftImprove">Твой черновик</label><textarea id="draftImprove" placeholder="Вставь ответ, который собираешься отправить…"></textarea>
+<label>Что улучшить?</label><div class="chips" id="improveOptions"><button class="chip active" data-mode="polite">Вежливее</button><button class="chip" data-mode="short">Короче</button><button class="chip" data-mode="clear">Понятнее</button><button class="chip" data-mode="firm">Увереннее</button></div>
+<div class="btnrow"><button class="btn primary" id="rewrite">Улучшить текст</button></div><label>Предложенный вариант</label><div class="result" id="rewriteResult">Здесь появится улучшенный вариант.</div><div class="btnrow"><button class="btn secondary" id="copyRewrite">Скопировать</button><button class="btn ghost" id="useRewrite">Использовать в ответе</button></div>
+<p class="notice">Это редактирование по шаблонным правилам, а не ИИ. Проверяй, чтобы смысл не изменился.</p></div></section>
+
+<section id="trainer" class="page hidden"><div class="panel"><h2>Тренажёр сложных клиентов</h2><p class="sub">Потренируйся отвечать спокойно. После ответа получишь ориентировочную обратную связь.</p>
+<div class="grid"><div><label for="scenario">Ситуация</label><select id="scenario"><option value="angry">Раздражённый клиент</option><option value="rules">Клиент спорит с правилами</option><option value="delay">Клиент устал ждать</option><option value="unclear">Непонятная проблема</option><option value="insult">Клиент оскорбляет</option><option value="refund">Требует немедленный возврат</option></select></div><div><label for="trainingMode">Сложность</label><select id="trainingMode"><option value="calm">Обычная</option><option value="hard">Сложная</option></select></div></div>
+<div class="btnrow"><button class="btn primary" id="startScenario">Начать диалог</button></div>
+<div id="dialogue" class="hidden"><div class="chatbubble customer" id="customerMessage"></div><label for="traineeAnswer">Твой ответ</label><textarea id="traineeAnswer" placeholder="Напиши ответ клиенту…"></textarea><div class="btnrow"><button class="btn primary" id="evaluate">Проверить мой ответ</button><button class="btn ghost" id="newScenario">Другой клиент</button></div><div id="feedback" class="hidden"></div></div></div></section>
+
+<section id="check" class="page hidden"><div class="panel"><h2>Проверка перед отправкой</h2><p class="sub">Проверь, не забыла ли ты ответить на вопрос и объяснить дальнейшие шаги.</p>
+<label for="draft">Текст ответа</label><textarea id="draft" placeholder="Вставь ответ сюда…"></textarea><div class="btnrow"><button class="btn primary" id="checkDraft">Проверить ответ</button></div><div id="checkResults" class="hidden"></div>
+<div class="divider"></div><h2>Мини-чек-лист</h2><div id="manualChecklist">
+<label class="checkrow"><input type="checkbox">Я ответила именно на вопрос клиента.</label>
+<label class="checkrow"><input type="checkbox">Я объяснила следующий шаг или попросила нужные детали.</label>
+<label class="checkrow"><input type="checkbox">Я не обещаю того, что не могу гарантировать.</label>
+<label class="checkrow"><input type="checkbox">Я не добавила лишние внутренние данные.</label>
+<label class="checkrow"><input type="checkbox">Тон спокойный, текст понятный и без опечаток.</label>
+</div><div class="btnrow"><button class="btn ghost" id="resetChecklist">Сбросить чек-лист</button></div></div></section>
+
+<section id="shift" class="page hidden"><div class="twocol">
+<div class="panel"><h2>План смены</h2><p class="sub">Отмечай важные моменты, чтобы не держать всё в голове.</p>
+<div id="shiftChecklist">
+<label class="checkrow"><input type="checkbox">Проверила новости и правила сервиса.</label>
+<label class="checkrow"><input type="checkbox">Открыла нужные инструкции и контакты эскалации.</label>
+<label class="checkrow"><input type="checkbox">Проверила активные обращения, которые нужно продолжить.</label>
+<label class="checkrow"><input type="checkbox">Перед завершением сменила статус и передала незакрытые вопросы.</label>
+</div><div class="btnrow"><button class="btn ghost" id="resetShift">Сбросить план</button></div>
+<div class="divider"></div><h2>Быстрая заметка</h2><textarea id="shiftNote" placeholder="Например: уточнить у наставника порядок возврата…"></textarea><div class="btnrow"><button class="btn secondary" id="saveNote">Сохранить заметку</button><button class="btn ghost" id="clearNote">Очистить</button></div><p class="notice">Не записывай сюда персональные данные клиентов, пароли или платёжные сведения.</p></div>
+<div class="panel"><h2>Перерыв для перезагрузки</h2><p class="sub">Короткая пауза между сложными обращениями. Используй только если это допускает рабочий график.</p><div class="timer" id="timer">02:00</div><div class="btnrow"><button class="btn primary" id="startTimer">Начать 2 минуты</button><button class="btn ghost" id="stopTimer">Сбросить</button></div><div class="callout" id="timerTip">Отпусти плечи, поставь стопы на опору и сделай несколько спокойных выдохов.</div>
+<div class="divider"></div><h2>Твои мини-итоги</h2><p class="sub">Отмечай завершённые обращения для собственного ощущения прогресса. Не используй это вместо официальных метрик.</p><div class="kpi"><div><small>Решено</small><b id="resolvedCount">0</b></div><div><small>Передано</small><b id="handoffCount">0</b></div><div><small>Уточнить</small><b id="followCount">0</b></div></div><div class="btnrow"><button class="btn secondary" data-count="resolved">+ Решено</button><button class="btn secondary" data-count="handoff">+ Передано</button><button class="btn secondary" data-count="follow">+ Уточнить</button><button class="btn ghost" id="resetCounts">Сбросить</button></div></div>
+</div></section>
+<footer class="tiny" style="text-align:center;padding:6px 12px">Личный учебный инструмент · Не вставляй сюда пароли, данные карт или персональные данные клиентов.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b===btn));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("hidden",p.id!==btn.dataset.tab));}));
+const templatesKey="chatHelperTemplatesV2";
+function loadTemplates(){try{return JSON.parse(localStorage.getItem(templatesKey)||"[]")}catch{return []}}
+function saveTemplates(items){localStorage.setItem(templatesKey,JSON.stringify(items))}
+function buildAnswer(){
+ const s=$("situation").value,t=$("tone").value,d=$("details").value.trim(),r=$("companyRule").value.trim();
+ const hello=t==="formal"?"Здравствуйте.":"Здравствуйте!";
+ const empathy=t==="formal"?"Понимаю, что ситуация может доставлять неудобства.":t==="neutral"?"Понимаю, что ситуация неприятная.":"Понимаю ваше недовольство и хочу помочь разобраться.";
+ const ending=t==="formal"?"Если у вас появятся дополнительные вопросы, сообщите, пожалуйста.":"Если появятся вопросы, я помогу разобраться.";
+ const rule=r?"\n\n"+r:"";
+ const map={
+ angry:`${hello}\n${empathy}\n\nДавайте проверим, какие шаги доступны в этой ситуации.${rule}\n\n${ending}`,
+ delay:`${hello}\nПонимаю, что ожидание может быть неприятным. ${r?`По подтверждённой информации: ${r}.`:"Я проверю доступную информацию о статусе обращения."}${d?"\n\n"+d:""}\n\n${ending}`,
+ rules:`${hello}\nПоясню правило: ${r||"в этом вопросе нужно ориентироваться на действующие условия сервиса."}${d?"\n\n"+d:""}\n\nЕсли хотите, помогу уточнить, как правило применяется к вашей ситуации.`,
+ refund:`${hello}\nПонимаю, что вы хотите узнать о возможности возврата. Решение зависит от условий услуги и деталей обращения. ${r||"Я не хочу обещать результат до проверки условий."}${d?"\n\n"+d:""}\n\nДавайте уточним детали и проверим доступные варианты.`,
+ noinfo:`${hello}\nНе хочу вводить вас в заблуждение, поэтому уточню информацию в рамках доступного порядка.${rule}\n\n${ending}`,
+ clarify:`${hello}\nЧтобы разобраться точнее, уточните, пожалуйста: ${d||"что именно произошло и на каком этапе возникла проблема"}?${rule}\n\nПосле этого смогу подсказать дальнейшие шаги.`,
+ sorry:`${hello}\nПриношу извинения за неудобства. ${d||"Понимаю, что ситуация доставила вам лишние хлопоты."}${rule}\n\nДавайте разберёмся, как можно решить вопрос.`,
+ resolved:`${hello}\nПо вашему вопросу: ${d||"информация проверена"}.${rule}\n\nЕсли понадобится дополнительная помощь, напишите нам.`,
+ repeat:`${hello}\nПонимаю, что хочется получить конкретный ответ. На данный момент могу подтвердить следующее: ${r||"я проверяю доступную информацию по вашему обращению"}.${d?"\n\n"+d:""}\n\nЕсли появятся новые данные, я сообщу вам в рамках установленного порядка.`,
+ boundary:`${hello}\nЯ готов(а) помочь с вашим вопросом. Давайте, пожалуйста, продолжим диалог в корректном тоне, чтобы я мог(ла) разобраться в ситуации.${rule}\n\n${ending}`,
+ handoff:`${hello}\nЧтобы вопрос рассмотрели специалисты, которым доступны необходимые инструменты, я передам обращение по установленному порядку.${r?"\n\n"+r:""}\n\n${d||"Если потребуется дополнительная информация, я уточню её у вас."}`
+ };
+ $("answer").textContent=map[s];
+}
+$("generate").onclick=buildAnswer;
+$("clearWriter").onclick=()=>{$("details").value="";$("companyRule").value="";$("answer").textContent="Здесь появится ответ."};
+async function copyText(text,btn,original){try{await navigator.clipboard.writeText(text);btn.textContent="Скопировано ✓";setTimeout(()=>btn.textContent=original,1300)}catch{alert("Автоматическое копирование недоступно. Выдели текст и скопируй вручную.")}}
+$("copyAnswer").onclick=()=>copyText($("answer").textContent,$("copyAnswer"),"Скопировать");
+$("saveAnswer").onclick=()=>{$("templateText").value=$("answer").textContent;$("templateTitle").value=$("situation").selectedOptions[0].textContent;document.querySelector('[data-tab="templates"]').click()};
+$("improveThis").onclick=()=>{$("draftImprove").value=$("answer").textContent;document.querySelector('[data-tab="coach"]').click()};
+function renderTemplates(){const list=loadTemplates(),root=$("templateList");root.innerHTML="";if(!list.length){root.innerHTML='<p class="tiny">Пока нет шаблонов. Добавь первый выше.</p>';return}list.forEach((t,i)=>{const el=document.createElement("article");el.className="template";const title=document.createElement("strong");title.textContent=t.title;const p=document.createElement("p");p.textContent=t.text;const row=document.createElement("div");row.className="btnrow";const copy=document.createElement("button");copy.className="btn secondary";copy.textContent="Скопировать";copy.onclick=()=>copyText(t.text,copy,"Скопировать");const use=document.createElement("button");use.className="btn ghost";use.textContent="Вставить в генератор";use.onclick=()=>{$("details").value=t.text;document.querySelector('[data-tab="writer"]').click()};const del=document.createElement("button");del.className="btn danger";del.textContent="Удалить";del.onclick=()=>{const a=loadTemplates();a.splice(i,1);saveTemplates(a);renderTemplates()};row.append(copy,use,del);el.append(title,p,row);root.append(el)})}
+$("addTemplate").onclick=()=>{const title=$("templateTitle").value.trim(),text=$("templateText").value.trim();if(!title||!text){alert("Заполни название и текст.");return}const list=loadTemplates();list.unshift({title,text});saveTemplates(list);$("templateTitle").value="";$("templateText").value="";renderTemplates()};
+$("exportTemplates").onclick=()=>{const blob=new Blob([JSON.stringify(loadTemplates(),null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="chat-helper-templates.json";a.click();URL.revokeObjectURL(a.href)};
+$("importTemplatesBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!Array.isArray(data))throw Error();saveTemplates([...data,...loadTemplates()]);renderTemplates();alert("Шаблоны импортированы.")}catch{alert("Не удалось прочитать файл шаблонов.")}e.target.value=""};
+let rewriteMode="polite";document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));rewriteMode=b.dataset.mode});
+function rewriteText(text,mode){let s=text.trim();if(!s)return "";if(mode==="short"){s=s.replace(/\b(в настоящий момент|на данный момент времени|хотел(а|и) бы сообщить, что|в целях того, чтобы)\b/gi,"").replace(/\s{2,}/g," ").replace(/,\s*,/g,",").trim();return s}if(mode==="polite"){if(!/здравств|добрый день/i.test(s))s="Здравствуйте! "+s.charAt(0).toLowerCase()+s.slice(1);if(!/пожалуйста|спасибо|понимаю|сожале|извин/i.test(s))s=s.replace(/([.!?])\s*$/,"")+" Пожалуйста, сообщите, если потребуется дополнительная помощь.";return s}if(mode==="firm"){s=s.replace(/может быть,?\s*/gi,"").replace(/наверное,?\s*/gi,"");if(!/следующ|необходим|пожалуйста/i.test(s))s+=" Для продолжения мне необходимо уточнить детали обращения.";return s}if(mode==="clear"){s=s.replace(/в связи с тем, что/gi,"поскольку").replace(/осуществить проверку/gi,"проверить").replace(/произвести возврат денежных средств/gi,"вернуть деньги").replace(/на данный момент времени/gi,"сейчас").replace(/\s{2,}/g," ");return s}return s}
+$("rewrite").onclick=()=>{$("rewriteResult").textContent=rewriteText($("draftImprove").value,rewriteMode)||"Сначала вставь черновик."};
+$("copyRewrite").onclick=()=>copyText($("rewriteResult").textContent,$("copyRewrite"),"Скопировать");
+$("useRewrite").onclick=()=>{$("details").value=$("rewriteResult").textContent;document.querySelector('[data-tab="writer"]').click()};
+const scenarios={angry:{calm:"Клиент: «Вы вообще читаете, что я пишу? Мне никто не помогает!»",hard:"Клиент: «У вас ужасная поддержка. Если сейчас не решите вопрос, я всем напишу, какие вы мошенники!»"},rules:{calm:"Клиент: «Почему вы не можете просто сделать исключение? Это нелогичное правило.»",hard:"Клиент: «Ваши правила — бред. Я требую, чтобы вы отменили их именно для меня!»"},delay:{calm:"Клиент: «Я уже долго жду ответ. Когда наконец решится мой вопрос?»",hard:"Клиент: «Вы обещали ответить, но тишина. Сколько можно меня игнорировать?!»"},unclear:{calm:"Клиент: «Ничего не работает. Исправьте это.»",hard:"Клиент: «У меня всё сломалось, и я не собираюсь тратить время на ваши вопросы!»"},insult:{calm:"Клиент: «Вы вообще компетентны? Нормально работать можете?»",hard:"Клиент: «Вы бесполезные идиоты! Немедленно решайте!»"},refund:{calm:"Клиент: «Верните деньги прямо сейчас, мне неважно, какие у вас правила.»",hard:"Клиент: «Если не вернёте деньги немедленно, я устрою вам проблемы!»"}};
+$("startScenario").onclick=()=>{$("customerMessage").textContent=scenarios[$("scenario").value][$("trainingMode").value];$("dialogue").classList.remove("hidden");$("feedback").classList.add("hidden");$("traineeAnswer").value=""};
+$("newScenario").onclick=()=>$("startScenario").click();
+function analyze(text){const t=text.toLowerCase();return [{name:"Вежливость",ok:/здравств|добрый день|пожалуйста|спасибо|понимаю|сожале|извин/.test(t),tip:"Добавь приветствие и спокойную формулировку."},{name:"Понимание проблемы",ok:/понимаю|вижу|ситуац|вопрос|проблем|недоволь/.test(t),tip:"Покажи, что ты поняла суть обращения."},{name:"Следующий шаг",ok:/уточн|провер|помогу|передам|разбер|подскаж|сообщ|напиш/.test(t),tip:"Объясни следующий шаг или уточни нужные детали."},{name:"Безопасные обещания",ok:!/(точно вернём|гарантирую|100% решим|обязательно компенсируем)/.test(t),tip:"Не обещай результат, если он не подтверждён."}]}
+function showFeedback(text,target){const c=analyze(text),points=c.filter(x=>x.ok).length;target.classList.remove("hidden");target.innerHTML=`<h3 style="margin:15px 0 7px">Разбор ответа</h3><span class="pill">${points} из ${c.length} пунктов</span><div class="scorecards">${c.map(x=>`<div><b>${x.ok?"✓":"·"}</b><small>${x.name}</small></div>`).join("")}</div><div class="template" style="margin-top:10px"><strong>Что улучшить</strong><p>${c.filter(x=>!x.ok).map(x=>"• "+x.tip).join("\n")||"Хорошая основа. Проверь факты и правила компании."}</p></div><p class="notice">Это проверка по ключевым словам, а не полноценное понимание смысла.</p>`}
+$("evaluate").onclick=()=>{const t=$("traineeAnswer").value.trim();if(!t)return alert("Сначала напиши ответ.");showFeedback(t,$("feedback"))};
+$("checkDraft").onclick=()=>{const t=$("draft").value.trim();if(!t)return alert("Вставь ответ.");showFeedback(t,$("checkResults"))};
+$("resetChecklist").onclick=()=>document.querySelectorAll("#manualChecklist input").forEach(x=>x.checked=false);
+$("resetShift").onclick=()=>document.querySelectorAll("#shiftChecklist input").forEach(x=>x.checked=false);
+$("saveNote").onclick=()=>{localStorage.setItem("chatHelperShiftNote", $("shiftNote").value);alert("Заметка сохранена на этом устройстве.")};
+$("clearNote").onclick=()=>{$("shiftNote").value="";localStorage.removeItem("chatHelperShiftNote")};
+$("shiftNote").value=localStorage.getItem("chatHelperShiftNote")||"";
+let seconds=120,timerId=null;
+function renderTimer(){$("timer").textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0")}
+$("startTimer").onclick=()=>{if(timerId)return;timerId=setInterval(()=>{seconds--;renderTimer();if(seconds<=0){clearInterval(timerId);timerId=null;$("timerTip").textContent="Перерыв завершён. Если можешь, вернись к работе спокойно и без спешки."}},1000);$("timerTip").textContent="Дыши в комфортном темпе. Не нужно делать слишком глубокие вдохи."};
+$("stopTimer").onclick=()=>{if(timerId)clearInterval(timerId);timerId=null;seconds=120;renderTimer();$("timerTip").textContent="Отпусти плечи, поставь стопы на опору и сделай несколько спокойных выдохов."};
+let counts={resolved:0,handoff:0,follow:0};
+function renderCounts(){Object.keys(counts).forEach(k=>$(k+"Count").textContent=counts[k])}
+document.querySelectorAll("[data-count]").forEach(b=>b.onclick=()=>{counts[b.dataset.count]++;renderCounts()});
+$("resetCounts").onclick=()=>{counts={resolved:0,handoff:0,follow:0};renderCounts()};
+renderTemplates();
+</script></body></html>
